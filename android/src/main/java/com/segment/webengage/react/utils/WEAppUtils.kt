@@ -19,7 +19,7 @@ class WEAppUtils {
     private val DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"
     private val DATE_FORMAT_LENGTH = DATE_FORMAT.replace("'".toRegex(), "").length
 
-    public fun getApplicationMetaData(context: Context): Bundle? {
+    fun getApplicationMetaData(context: Context): Bundle? {
         return try {
             val ai = context.packageManager.getApplicationInfo(
                 context.packageName,
@@ -32,7 +32,7 @@ class WEAppUtils {
         }
     }
 
-    public fun recursivelyDeconstructReadableMap(readableMap: ReadableMap): MutableMap<String, Any?> {
+    fun recursivelyDeconstructReadableMap(readableMap: ReadableMap): MutableMap<String, Any?> {
         val iterator: ReadableMapKeySetIterator = readableMap.keySetIterator()
         val deconstructedMap: MutableMap<String, Any?> = HashMap()
         while (iterator.hasNextKey()) {
@@ -44,7 +44,7 @@ class WEAppUtils {
                 ReadableType.Number -> deconstructedMap[key] = readableMap.getDouble(key)
                 ReadableType.String -> {
                     val value: String? = readableMap.getString(key)
-                    if (value !=null && value.length == DATE_FORMAT_LENGTH) {
+                    if (value != null && value.length == DATE_FORMAT_LENGTH) {
                         val date: Date? = getDate(value)
                         if (date != null) {
                             deconstructedMap[key] = date
@@ -78,8 +78,8 @@ class WEAppUtils {
                 ReadableType.Boolean -> deconstructedList.add(i, readableArray.getBoolean(i))
                 ReadableType.Number -> deconstructedList.add(i, readableArray.getDouble(i))
                 ReadableType.String -> {
-                    val value: String = readableArray.getString(i)
-                    if (value.length == DATE_FORMAT_LENGTH) {
+                    val value: String? = readableArray.getString(i)
+                    if (value != null && value.length == DATE_FORMAT_LENGTH) {
                         val date: Date? = getDate(value)
                         if (date != null) {
                             deconstructedList.add(i, date)
@@ -90,8 +90,14 @@ class WEAppUtils {
                         deconstructedList.add(i, value)
                     }
                 }
-                ReadableType.Map -> deconstructedList.add(i, recursivelyDeconstructReadableMap(readableArray.getMap(i)!!))
-                ReadableType.Array -> deconstructedList.add(i, recursivelyDeconstructReadableArray(readableArray.getArray(i)!!))
+                ReadableType.Map -> {
+                    val nestedMap = recursivelyDeconstructReadableMap(readableArray.getMap(i)!!)
+                    deconstructedList.add(i, nestedMap)
+                }
+                ReadableType.Array -> {
+                    val nestedList = recursivelyDeconstructReadableArray(readableArray.getArray(i)!!)
+                    deconstructedList.add(i, nestedList)
+                }
                 else -> Logger.e(TAG, "Could not convert object at index $i")
             }
         }

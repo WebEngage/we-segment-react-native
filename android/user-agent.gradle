@@ -1,6 +1,6 @@
 import groovy.json.JsonSlurper
 
-String libraryVersionName = "0.0.1"
+String libraryVersionName = "1.0.1"
 File packageJson = new File(project.projectDir.parentFile, "package.json")
 
 if (packageJson.exists()) {

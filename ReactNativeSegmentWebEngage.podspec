@@ -14,7 +14,7 @@ Pod::Spec.new do |s|
   s.source              = {:file => './' }
   s.platform            = :ios, "11.0"
   s.dependency          'React'
-  s.dependency          'WebEngage','>= 6.6.1'
+  s.dependency          "WebEngage/Core",'>= 6.9.0'
   s.source_files        = 'ios/WebEngageSegmentReactBridge/WebEngageSegmentReactBridge/**/*.{h,m}'
   
 end
